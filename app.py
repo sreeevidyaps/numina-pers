@@ -467,7 +467,9 @@ def log_test():
     except ZeroDivisionError:
         app.logger.exception('Sample EXCEPTION stack trace for log pipeline validation')
     return jsonify({'status': 'ok', 'message': 'Log lines emitted. Check Log Stream.'})
-
+@app.route("/")
+def home():
+    return "OK"
 if __name__ == '__main__':
     # Only enable Flask reloader / debug locally
     debug_mode = os.getenv('FLASK_DEBUG', '0') == '1'
