@@ -1,0 +1,6 @@
+flask
+openai
+azure-storage-blob
+azure-identity
+python-dotenv
+gunicorn

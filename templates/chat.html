@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NUMINA - Digital Numerologist</title>
+    <!-- FingerprintJS -->
+    <script
+      async
+      src="https://cdn.jsdelivr.net/npm/@fingerprintjs/fingerprintjs@4/dist/fp.min.js"
+    ></script>
+    <!-- Markdown renderer and sanitizer -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.7/dist/purify.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+        background: radial-gradient(
+          ellipse at center,
+          #1a1a2e 0%,
+          #16213e 50%,
+          #0f1523 100%
+        );
+        min-height: 100vh;
+        color: #e8e8f0;
+        overflow: hidden;
+        position: relative;
+      }
+
+      /* Cosmic background with moving elements */
+      .cosmic-bg {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: radial-gradient(
+            2px 2px at 20px 30px,
+            rgba(255, 255, 255, 0.3),
+            transparent
+          ),
+          radial-gradient(
+            2px 2px at 40px 70px,
+            rgba(255, 255, 255, 0.2),
+            transparent
+          ),
+          radial-gradient(
+            1px 1px at 90px 40px,
+            rgba(255, 255, 255, 0.4),
+            transparent
+          ),
+          radial-gradient(
+            1px 1px at 130px 80px,
+            rgba(255, 255, 255, 0.3),
+            transparent
+          );
+        background-repeat: repeat;
+        background-size: 200px 200px;
+        animation: twinkle 4s ease-in-out infinite alternate;
+      }
+
+      @keyframes twinkle {
+        0% {
+          opacity: 0.7;
+        }
+        100% {
+          opacity: 1;
+        }
+      }
+
+      /* Geometric patterns */
+      .geometric-pattern {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0.1;
+        background-image: linear-gradient(
+            45deg,
+            transparent 40%,
+            rgba(255, 215, 0, 0.1) 50%,
+            transparent 60%
+          ),
+          linear-gradient(
+            -45deg,
+            transparent 40%,
+            rgba(138, 43, 226, 0.1) 50%,
+            transparent 60%
+          );
+      }
+
+      .container {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        position: relative;
+        z-index: 1;
+      }
+
+      /* Top Header with Logo */
+      .header {
+        background: rgba(20, 25, 40, 0.8);
+        backdrop-filter: blur(20px);
+        border-bottom: 1px solid rgba(255, 215, 0, 0.1);
+        padding: 20px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 100;
+        height: 80px;
+      }
+
+      .logo {
+        font-size: 2rem;
+        font-weight: 400;
+        color: #e8d5b7;
+        letter-spacing: 2px;
+        margin: 0;
+      }
+      .logo:hover {
+        color: #d1bb6eff;
+        text-shadow: 0 0 10px rgba(79, 65, 20, 0.5);
+        transition: color 0.3s ease, text-shadow 0.3s ease;
+      }
+      /* Main Content Area */
+      .main-content {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        margin-top: 80px;
+      }
+
+      /* Central Number Display */
+      .number-display {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+        align-items: center;
+        z-index: 2;
+        padding: 0 20px;
+      }
+
+      .mystical-symbol {
+        font-size: 8rem;
+        color: #e8d5b7;
+        margin-bottom: 20px;
+        text-shadow: 0 0 30px rgba(232, 213, 183, 0.5);
+        animation: glow 3s ease-in-out infinite alternate;
+      }
+
+      @keyframes glow {
+        0% {
+          text-shadow: 0 0 30px rgba(232, 213, 183, 0.5);
+        }
+        100% {
+          text-shadow: 0 0 50px rgba(232, 213, 183, 0.8),
+            0 0 80px rgba(255, 215, 0, 0.3);
+        }
+      }
+
+      .number-meaning {
+        max-width: 500px;
+        background: rgba(20, 25, 40, 0.8);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 215, 0, 0.2);
+        border-radius: 20px;
+        padding: 30px;
+        color: #c8c8d0;
+        line-height: 1.6;
+        font-size: 1rem;
+      }
+
+      /* Chat Messages Area */
+      .messages-container {
+        flex: 1;
+        padding: 100px 40px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        height: calc(100vh - 200px);
+      }
+
+      .message {
+        max-width: 92%;
+        padding: 18px 24px;
+        border-radius: 24px;
+        animation: fadeSlide 0.4s ease;
+        position: relative;
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3),
+          inset 0 1px 0 rgba(255, 255, 255, 0.1),
+          inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        overflow-wrap: anywhere;
+      }
+
+      @keyframes fadeSlide {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .user-message {
+        background: linear-gradient(
+          135deg,
+          rgba(74, 105, 189, 0.8) 0%,
+          rgba(90, 123, 216, 0.9) 50%,
+          rgba(74, 105, 189, 0.8) 100%
+        );
+        color: white;
+        align-self: flex-end;
+        border-bottom-right-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 8px 32px rgba(74, 105, 189, 0.4),
+          inset 0 1px 0 rgba(255, 255, 255, 0.2),
+          inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+      }
+
+      .bot-message {
+        background: linear-gradient(
+          135deg,
+          rgba(20, 25, 40, 0.6) 0%,
+          rgba(30, 35, 55, 0.7) 50%,
+          rgba(20, 25, 40, 0.6) 100%
+        );
+        border: 1px solid rgba(255, 215, 0, 0.15);
+        color: #e8e8f0;
+        align-self: flex-start;
+        border-bottom-left-radius: 8px;
+        backdrop-filter: blur(25px);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2),
+          inset 0 1px 0 rgba(255, 215, 0, 0.1),
+          inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+      }
+
+      /* Markdown styling inside bot messages */
+      .bot-message p {
+        margin: 0 0 8px;
+        line-height: 1.5;
+      }
+      .bot-message ul,
+      .bot-message ol {
+        margin: 6px 0 8px 20px;
+      }
+      .bot-message li {
+        margin: 4px 0;
+      }
+      .bot-message strong {
+        color: #ffd700;
+        font-weight: 700;
+      }
+      .bot-message em {
+        color: #cdb4ff;
+      }
+      .bot-message a {
+        color: #8ab4ff;
+        text-decoration: underline;
+      }
+      .bot-message code {
+        background: rgba(255, 255, 255, 0.06);
+        padding: 2px 4px;
+        border-radius: 4px;
+      }
+
+      /* Typing indicator */
+      .typing-indicator {
+        opacity: 0.7;
+        font-style: italic;
+        animation: pulse 1.5s ease-in-out infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 0.7;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+
+      /* Bottom Chat Input */
+      .chat-input-container {
+        position: fixed;
+        bottom: 40px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: calc(100% - 80px);
+        max-width: 800px;
+        z-index: 10;
+      }
+
+      .chat-input-wrapper {
+        background: rgba(20, 25, 40, 0.9);
+        backdrop-filter: blur(30px);
+        border: 1px solid rgba(255, 215, 0, 0.3);
+        border-radius: 25px;
+        padding: 8px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+      }
+
+      .chat-avatar {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, #e8d5b7, #d4af37);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        color: #1a1a2e;
+        margin-left: 8px;
+      }
+
+      #messageInput {
+        flex: 1;
+        background: transparent;
+        border: none;
+        color: #e8e8f0;
+        font-size: 1rem;
+        padding: 15px 0;
+        outline: none;
+      }
+
+      #messageInput::placeholder {
+        color: #8a8a95;
+      }
+
+      .send-button {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, #e8d5b7, #d4af37);
+        border: none;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-right: 8px;
+      }
+
+      .send-button:hover {
+        transform: scale(1.1);
+        box-shadow: 0 5px 15px rgba(212, 175, 55, 0.4);
+      }
+
+      .send-button:active {
+        transform: scale(0.95);
+      }
+
+      /* Top right status */
+      .status-indicator {
+        position: absolute;
+        top: 30px;
+        right: 30px;
+        background: rgba(20, 25, 40, 0.8);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 215, 0, 0.2);
+        border-radius: 25px;
+        padding: 10px 20px;
+        font-size: 0.9rem;
+        color: #8a8a95;
+      }
+
+      /* Thread controls */
+      .thread-controls {
+        position: fixed;
+        top: 30px;
+        right: 30px;
+        display: flex;
+        gap: 10px;
+        z-index: 105;
+      }
+
+      .thread-btn {
+        background: rgba(20, 25, 40, 0.9);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 215, 0, 0.3);
+        border-radius: 20px;
+        padding: 8px 16px;
+        font-size: 0.85rem;
+        color: #e8d5b7;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .thread-btn:hover {
+        background: rgba(255, 215, 0, 0.1);
+        border-color: rgba(255, 215, 0, 0.5);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(255, 215, 0, 0.2);
+      }
+
+      .thread-btn:active {
+        transform: translateY(0);
+      }
+
+      .thread-btn svg {
+        width: 16px;
+        height: 16px;
+        fill: currentColor;
+      }
+
+      /* Rate limit warning */
+      .rate-limit-warning {
+        position: fixed;
+        top: 90px;
+        right: 30px;
+        background: rgba(255, 87, 87, 0.9);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 87, 87, 0.5);
+        border-radius: 15px;
+        padding: 10px 15px;
+        font-size: 0.8rem;
+        color: white;
+        z-index: 110;
+        animation: slideIn 0.3s ease;
+        max-width: 250px;
+        display: none;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateX(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+
+      /* Responsive Design */
+      @media (max-width: 768px) {
+        .header {
+          padding: 15px;
+          height: 70px;
+        }
+
+        .logo {
+          font-size: 1.8rem;
+          letter-spacing: 1px;
+        }
+
+        .main-content {
+          margin-top: 70px;
+        }
+
+        .chat-input-container {
+          width: calc(100% - 40px);
+          bottom: 20px;
+          left: 50%;
+          transform: translateX(-50%);
+        }
+
+        .mystical-symbol {
+          font-size: 4rem;
+        }
+
+        .number-meaning {
+          max-width: calc(100vw - 60px);
+          padding: 20px;
+          margin: 0 10px;
+        }
+
+        .status-indicator {
+          top: 20px;
+          right: 20px;
+          padding: 8px 15px;
+          font-size: 0.8rem;
+        }
+
+        .thread-controls {
+          top: 20px;
+          right: 20px;
+          flex-direction: column;
+          gap: 8px;
+        }
+
+        .thread-btn {
+          padding: 6px 12px;
+          font-size: 0.75rem;
+        }
+
+        .rate-limit-warning {
+          top: 80px;
+          right: 20px;
+          font-size: 0.75rem;
+          padding: 8px 12px;
+          max-width: 200px;
+        }
+
+        .messages-container {
+          padding: 20px;
+          padding-bottom: 100px;
+          height: calc(100vh - 160px);
+        }
+
+        .number-display {
+          width: calc(100% - 40px);
+          left: 50%;
+          transform: translate(-50%, -50%);
+          padding: 0 20px;
+        }
+
+        .center-text-display {
+          font-size: 1.5rem;
+          max-width: 100%;
+        }
+
+        .message {
+          max-width: 95%;
+        }
+
+        .bot-message,
+        .user-message {
+          padding: 14px 16px;
+          font-size: 1rem;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .header {
+          padding: 12px;
+          height: 60px;
+        }
+
+        .logo {
+          font-size: 1.6rem;
+          letter-spacing: 0.5px;
+        }
+
+        .main-content {
+          margin-top: 60px;
+        }
+
+        .chat-input-container {
+          width: calc(100% - 20px);
+          bottom: 15px;
+        }
+
+        .number-meaning {
+          max-width: calc(100vw - 40px);
+          padding: 15px;
+          font-size: 0.9rem;
+        }
+
+        .mystical-symbol {
+          font-size: 3rem;
+        }
+
+        .messages-container {
+          padding: 15px;
+          padding-bottom: 90px;
+          height: calc(100vh - 140px);
+        }
+
+        .message {
+          max-width: 98%;
+          padding: 12px 14px;
+          font-size: 0.95rem;
+        }
+
+        .center-text-display {
+          font-size: 1.3rem;
+          line-height: 1.4;
+        }
+
+        .chat-input-wrapper {
+          padding: 5px;
+          border-radius: 20px;
+        }
+
+        #messageInput {
+          font-size: 0.9rem;
+          padding: 12px 0;
+        }
+
+        .chat-avatar {
+          width: 32px;
+          height: 32px;
+          font-size: 0.9rem;
+        }
+
+        .send-button {
+          width: 32px;
+          height: 32px;
+        }
+
+        .status-indicator {
+          top: 15px;
+          right: 15px;
+          padding: 6px 12px;
+          font-size: 0.75rem;
+        }
+
+        .thread-controls {
+          top: 15px;
+          right: 15px;
+          flex-direction: column;
+          gap: 6px;
+        }
+
+        .thread-btn {
+          padding: 5px 10px;
+          font-size: 0.7rem;
+        }
+
+        .thread-btn svg {
+          width: 14px;
+          height: 14px;
+        }
+
+        .rate-limit-warning {
+          top: 70px;
+          right: 15px;
+          font-size: 0.7rem;
+          padding: 6px 10px;
+          max-width: 180px;
+        }
+      }
+
+      .messages-container {
+        flex: 1;
+        padding: 100px 40px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        height: calc(100vh - 200px);
+      }
+
+      /* Scrollbar styling */
+      .messages-container::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      .messages-container::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      .messages-container::-webkit-scrollbar-thumb {
+        background: rgba(255, 215, 0, 0.3);
+        border-radius: 3px;
+      }
+
+      .message:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4),
+          inset 0 1px 0 rgba(255, 255, 255, 0.15),
+          inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .user-message:before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(
+          135deg,
+          rgba(255, 255, 255, 0.1) 0%,
+          transparent 50%,
+          rgba(255, 255, 255, 0.05) 100%
+        );
+        border-radius: inherit;
+        pointer-events: none;
+      }
+      .bot-message:before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(
+          135deg,
+          rgba(255, 215, 0, 0.08) 0%,
+          transparent 50%,
+          rgba(255, 215, 0, 0.04) 100%
+        );
+        border-radius: inherit;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="cosmic-bg"></div>
+    <div class="geometric-pattern"></div>
+
+    <div class="container">
+      <!-- Top Header -->
+      <div class="header">
+        <div class="logo">Numina</div>
+      </div>
+
+      <!-- Main Content -->
+      <div class="main-content">
+        <!-- Thread Controls -->
+        <div class="thread-controls">
+          <button
+            class="thread-btn"
+            id="newThreadBtn"
+            title="Start New Cosmic Journey"
+          >
+            <svg viewBox="0 0 24 24">
+              <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
+            </svg>
+            New Thread
+          </button>
+          <button
+            class="thread-btn"
+            id="clearHistoryBtn"
+            title="Clear Current Thread History"
+          >
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"
+              />
+            </svg>
+            Clear
+          </button>
+        </div>
+
+        <!-- Rate limit warning -->
+        <div class="rate-limit-warning" id="rateLimitWarning">
+          <!-- Warning message will appear here -->
+        </div>
+
+        <!-- Central Display -->
+        <div class="number-display" id="numberDisplay">
+          <div class="mystical-symbol">✦</div>
+          <div class="center-text-display">
+            I am Numina, your digital guide through the mystical realm of
+            numbers.
+          </div>
+        </div>
+
+        <!-- Messages Area -->
+        <div class="messages-container" id="messages" style="display: none">
+          <!-- Messages will appear here -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Chat Input -->
+    <div class="chat-input-container">
+      <div class="chat-input-wrapper">
+        <div class="chat-avatar">N</div>
+        <input
+          type="text"
+          id="messageInput"
+          placeholder="Ask Numina about your cosmic numbers..."
+          maxlength="300"
+        />
+        <button class="send-button" id="sendBtn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const messagesDiv = document.getElementById("messages");
+      const messageInput = document.getElementById("messageInput");
+      const sendBtn = document.getElementById("sendBtn");
+      const numberDisplay = document.getElementById("numberDisplay");
+      const newThreadBtn = document.getElementById("newThreadBtn");
+      const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+      const rateLimitWarning = document.getElementById("rateLimitWarning");
+      let chatStarted = false;
+      let fingerprintId = null;
+      let currentThreadTitle = "Cosmic Journey";
+
+      function renderMarkdown(text) {
+        try {
+          if (window.marked) {
+            marked.setOptions({ breaks: true });
+            const raw = marked.parse(text || "");
+            if (window.DOMPurify) {
+              return DOMPurify.sanitize(raw, {
+                ALLOWED_ATTR: ["href", "title", "target", "rel"],
+              });
+            }
+            return raw;
+          }
+        } catch (e) {
+          console.error("Markdown render error:", e);
+        }
+        // Fallback: escape and add <br>
+        const div = document.createElement("div");
+        div.textContent = text || "";
+        return div.innerHTML.replace(/\n/g, "<br/>");
+      }
+
+      // Initialize fingerprinting
+      async function initializeFingerprint() {
+        try {
+          // Wait for FingerprintJS to load
+          const fp = await FingerprintJS.load();
+          const result = await fp.get();
+          fingerprintId = result.visitorId;
+
+          // Send fingerprint to server
+          await fetch("/set_fingerprint", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ fingerprint_id: fingerprintId }),
+          });
+
+          console.log("Fingerprint initialized:", fingerprintId);
+
+          // Enable chat input once fingerprint is set
+          messageInput.disabled = false;
+          sendBtn.disabled = false;
+        } catch (error) {
+          console.error("Error initializing fingerprint:", error);
+          // Fallback: use timestamp-based ID
+          fingerprintId =
+            "fallback_" +
+            Date.now() +
+            "_" +
+            Math.random().toString(36).substr(2, 9);
+          await fetch("/set_fingerprint", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ fingerprint_id: fingerprintId }),
+          });
+
+          messageInput.disabled = false;
+          sendBtn.disabled = false;
+        }
+      }
+
+      function showRateLimitWarning(message) {
+        rateLimitWarning.textContent = message;
+        rateLimitWarning.style.display = "block";
+        setTimeout(() => {
+          rateLimitWarning.style.display = "none";
+        }, 5000);
+      }
+
+      function updateThreadTitle(title) {
+        currentThreadTitle = title;
+        // You could update a title display here if you add one
+      }
+
+      async function createNewThread() {
+        if (!fingerprintId) {
+          showRateLimitWarning(
+            "Cosmic connection not established. Please wait..."
+          );
+          return;
+        }
+
+        if (
+          confirm(
+            "Start a new cosmic journey? Your current conversation will be saved but you'll begin fresh."
+          )
+        ) {
+          try {
+            const response = await fetch("/new_thread", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+            });
+
+            const data = await response.json();
+
+            if (response.status === 429) {
+              showRateLimitWarning(
+                data.error ||
+                  "Rate limit exceeded. Please wait before creating a new thread."
+              );
+              return;
+            }
+
+            if (data.error) {
+              showRateLimitWarning(data.error);
+              return;
+            }
+
+            if (data.status === "success") {
+              // Clear UI and start fresh
+              messagesDiv.innerHTML = "";
+              chatStarted = false;
+              numberDisplay.style.display = "block";
+              messagesDiv.style.display = "none";
+
+              updateThreadTitle(data.thread_title);
+
+              // Show confirmation
+              setTimeout(() => {
+                addMessage(
+                  `🌟 Welcome to your ${data.thread_title}! The cosmic energies have aligned for a fresh beginning. How may I guide you through the mystical realm of numbers?`
+                );
+              }, 500);
+            }
+          } catch (error) {
+            console.error("Error creating new thread:", error);
+            showRateLimitWarning(
+              "Failed to create new cosmic journey. Please try again."
+            );
+          }
+        }
+      }
+
+      async function clearHistory() {
+        if (
+          confirm(
+            "Are you sure you want to clear your current cosmic conversation history?"
+          )
+        ) {
+          try {
+            const response = await fetch("/clear_history", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+            });
+
+            const data = await response.json();
+
+            if (response.status === 429) {
+              showRateLimitWarning(
+                data.error ||
+                  "Rate limit exceeded. Please wait before clearing history."
+              );
+              return;
+            }
+
+            if (data.error) {
+              showRateLimitWarning(data.error);
+              return;
+            }
+
+            // Clear messages from UI
+            messagesDiv.innerHTML = "";
+            chatStarted = false;
+            numberDisplay.style.display = "block";
+            messagesDiv.style.display = "none";
+
+            addMessage(
+              "🌟 Your cosmic slate has been cleared. A fresh journey through the numbers awaits."
+            );
+          } catch (error) {
+            console.error("Error clearing history:", error);
+            showRateLimitWarning(
+              "The cosmic energies prevented clearing your history. Please try again."
+            );
+          }
+        }
+      }
+
+      function startChat() {
+        if (!chatStarted) {
+          numberDisplay.style.display = "none";
+          messagesDiv.style.display = "flex";
+          chatStarted = true;
+
+          // Add welcome message
+          addMessage(
+          "🌟 Welcome, seeker. I am NUMINA, your digital numerologist. Your cosmic conversation has been restored. How may I guide you through the mystical realm of numbers today?",
+          false
+        );
+      }
+    }
+
+      function addMessage(content, isUser = false) {
+        startChat();
+        const messageDiv = document.createElement("div");
+        messageDiv.className = `message ${
+          isUser ? "user-message" : "bot-message"
+        }`;
+        if (isUser) {
+          messageDiv.textContent = content;
+        } else {
+          messageDiv.innerHTML = renderMarkdown(content);
+        }
+        messagesDiv.appendChild(messageDiv);
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+      }
+
+      function showTypingIndicator() {
+        const typingDiv = document.createElement("div");
+        typingDiv.className = "message bot-message typing-indicator";
+        typingDiv.innerHTML = "🔮 NUMINA is consulting the cosmic numbers...";
+        typingDiv.id = "typing-indicator";
+        messagesDiv.appendChild(typingDiv);
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+      }
+
+      function removeTypingIndicator() {
+        const typingIndicator = document.getElementById("typing-indicator");
+        if (typingIndicator) {
+          typingIndicator.remove();
+        }
+      }
+
+      async function sendMessage() {
+        const message = messageInput.value.trim();
+        if (!message || !fingerprintId) return;
+
+        addMessage(message, true);
+        messageInput.value = "";
+        showTypingIndicator();
+
+        try {
+          // Send to Flask backend
+          const response = await fetch("/chat", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ message: message }),
+          });
+
+          const data = await response.json();
+
+          removeTypingIndicator();
+
+          if (response.status === 429) {
+            showRateLimitWarning(data.error || "Rate limit exceeded. Please wait before sending more messages.");
+            return;
+          }
+
+          if (data.error) {
+            addMessage(
+              "🌟 The cosmic energies encountered a disturbance. Please try again."
+            );
+          } else {
+            addMessage(data.response);
+          }
+        } catch (error) {
+          removeTypingIndicator();
+          addMessage("The cosmic energies seem disrupted. Please try again.");
+          console.error("Error:", error);
+        }
+      }
+
+      // Event listeners
+      sendBtn.addEventListener("click", sendMessage);
+      messageInput.addEventListener("keypress", function (e) {
+        if (e.key === "Enter") {
+          sendMessage();
+        }
+      });
+
+      // New thread and clear history buttons
+      newThreadBtn.addEventListener("click", createNewThread);
+      clearHistoryBtn.addEventListener("click", clearHistory);
+
+      // Keyboard shortcuts
+      document.addEventListener("keydown", function (e) {
+        if (e.ctrlKey && e.shiftKey && e.key === "N") {
+          createNewThread();
+        }
+        if (e.ctrlKey && e.shiftKey && e.key === "C") {
+          clearHistory();
+        }
+      });
+
+      // Initialize on page load
+      window.addEventListener("load", async function () {
+        // Disable input until fingerprint is ready
+        messageInput.disabled = true;
+        sendBtn.disabled = true;
+        messageInput.placeholder = "Initializing cosmic connection...";
+
+        await initializeFingerprint();
+
+        messageInput.placeholder = "Ask NUMINA about your numbers...";
+        messageInput.focus();
+      });
+    </script>
+  </body>
+</html>
